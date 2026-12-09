@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SheetGen Pro — US Edition</title>
+  <style>
+    :root {
+      --primary: #107c41;
+      --primary-hover: #0b5e30;
+      --primary-light: #e8f5ee;
+      --primary-border: #b7e1c9;
+      --indigo: #4f46e5;
+      --indigo-light: #eef2ff;
+      --indigo-border: #c7d2fe;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header & Navigation */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #0d9488);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge-us {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--indigo-light);
+      color: var(--indigo);
+      border: 1px solid var(--indigo-border);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    /* Main Grid Layout */
+    .container {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px;
+      flex: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+      .status-pill {
+        display: none;
+      }
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header h2 {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .link-btn:hover {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .link-btn.indigo:hover {
+      color: var(--indigo);
+      background: var(--indigo-light);
+    }
+
+    .section-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .section-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    textarea {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    input[type="number"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16, 124, 65, 0.12);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .preset-btn {
+      padding: 6px 0;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .preset-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .row-2col {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+    }
+
+    /* Draggable Column Items */
+    .col-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .col-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.12s, border-color 0.12s, background-color 0.12s;
+    }
+
+    .col-item:hover {
+      border-color: var(--primary);
+    }
+
+    .col-item.dragging {
+      opacity: 0.45;
+      background: var(--primary-light);
+      border-style: dashed;
+    }
+
+    .col-item.drag-over {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      transform: translateY(-1px);
+    }
+
+    .col-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .drag-handle {
+      color: var(--text-light);
+      font-size: 14px;
+      line-height: 1;
+      cursor: grab;
+      padding: 0 2px;
+    }
+
+    .col-item:hover .drag-handle {
+      color: var(--text-muted);
+    }
+
+    .col-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .col-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .col-name.muted {
+      color: var(--text-light);
+      text-decoration: line-through;
+    }
+
+    .col-item-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .col-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    .move-btn {
+      width: 22px;
+      height: 22px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      border-radius: 5px;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .move-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .move-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    /* Password Rule Cards */
+    .rule-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-light);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .rule-card.indigo {
+      border-color: var(--indigo-border);
+      background: var(--indigo-light);
+    }
+
+    .rule-card-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .rule-card input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .rule-card.indigo input[type="checkbox"] {
+      accent-color: var(--indigo);
+    }
+
+    .rule-title {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .rule-desc {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .rule-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .rule-card.indigo .rule-pill {
+      color: var(--indigo);
+      border-color: var(--indigo-border);
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .char-opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .char-opt:hover {
+      border-color: var(--primary);
+    }
+
+    .char-opt input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+    }
+
+    .char-opt span small {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Primary & Action Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-dark {
+      width: 100%;
+      background: #0f172a;
+      color: #fff;
+    }
+
+    .btn-dark:hover {
+      background: #1e293b;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(16, 124, 65, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-indigo {
+      width: 100%;
+      background: var(--indigo);
+      color: #fff;
+    }
+
+    .btn-indigo:hover {
+      background: #4338ca;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+      font-size: 12.5px;
+      padding: 9px 13px;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-alt);
+    }
+
+    /* Right Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .toolbar-card {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-info h3 {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    .pill.green {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .pill.indigo {
+      background: var(--indigo-light);
+      color: var(--indigo);
+    }
+
+    .toolbar-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-pill input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+    }
+
+    /* Table */
+    .table-card {
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      max-height: 680px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    thead {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    th {
+      padding: 11px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .th-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .icon-copy-btn {
+      background: none;
+      border: none;
+      color: var(--text-light);
+      padding: 4px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-copy-btn:hover {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--surface-alt);
+      transition: background-color 0.1s;
+    }
+
+    tbody tr:hover {
+      background: #f0fdf4;
+    }
+
+    td {
+      padding: 10px 12px;
+      white-space: nowrap;
+    }
+
+    td.row-num {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-light);
+      width: 40px;
+    }
+
+    .cell-copy {
+      cursor: pointer;
+    }
+
+    .cell-copy:hover {
+      color: var(--primary);
+    }
+
+    .chip-email {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      color: #064e3b;
+      border: 1px solid var(--primary-border);
+    }
+
+    .chip-email.indigo {
+      background: var(--indigo-light);
+      color: #312e81;
+      border-color: var(--indigo-border);
+    }
+
+    .chip-pw {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .chip-zip {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--indigo-light);
+      color: var(--indigo);
+      border: 1px solid var(--indigo-border);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: slideIn 0.2s ease;
+    }
+
+    .toast.success {
+      background: var(--primary);
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <line x1="3" y1="9" x2="21" y2="9" />
+            <line x1="3" y1="15" x2="21" y2="15" />
+            <line x1="9" y1="9" x2="9" y2="21" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            <h1>SheetGen Pro</h1>
+            <span class="badge-us">US EDITION</span>
+          </div>
+          <p class="brand-sub">Google Sheets Data Generator & Account Parser</p>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Application Views">
+        <button type="button" id="tab-generator" class="tab-btn active">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+          </svg>
+          Data Generator
+        </button>
+        <button type="button" id="tab-analyzer" class="tab-btn">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          Account Analyzer
+        </button>
+      </nav>
+
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        TSV Sheets Ready
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: DATA GENERATOR -->
+  <main id="view-generator" class="container">
+    <div class="grid-layout">
+      <!-- Sidebar Controls -->
+      <aside class="card sidebar-card">
+        <div class="card-header">
+          <h2>US Data Settings</h2>
+          <button type="button" id="btn-reset" class="link-btn">Reset Defaults</button>
+        </div>
+
+        <!-- Row Count -->
+        <div>
+          <div class="section-title-row" style="margin-bottom:6px;">
+            <label for="row-count" class="field-label" style="margin:0;">Number of Rows</label>
+            <span class="section-sub">Max: 1,000</span>
+          </div>
+          <input type="number" id="row-count" min="1" max="1000" value="15" />
+          <div class="preset-grid" style="margin-top:8px;">
+            <button type="button" class="preset-btn active" data-count="15">15</button>
+            <button type="button" class="preset-btn" data-count="25">25</button>
+            <button type="button" class="preset-btn" data-count="50">50</button>
+            <button type="button" class="preset-btn" data-count="100">100</button>
+            <button type="button" class="preset-btn" data-count="250">250</button>
+          </div>
+        </div>
+
+        <!-- Account Format -->
+        <div class="section-box">
+          <div class="section-title-row">
+            <span class="section-title">Account Format</span>
+            <span class="rule-pill">first_last123@</span>
+          </div>
+          <div class="row-2col">
+            <div>
+              <label for="account-domain" class="field-label">Email Provider</label>
+              <select id="account-domain">
+                <option value="yahoo.com" selected>Yahoo (@yahoo.com)</option>
+                <option value="hotmail.com">Hotmail (@hotmail.com)</option>
+                <option value="mixed">Mixed (Yahoo & Hotmail)</option>
+                <option value="gmail.com">Gmail (@gmail.com)</option>
+              </select>
+            </div>
+            <div>
+              <label for="account-digits" class="field-label">Digits (0-6)</label>
+              <input type="number" id="account-digits" min="0" max="6" value="3" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Columns (Drag & Drop Order & Visibility) -->
+        <div class="section-box">
+          <div class="section-title-row">
+            <div>
+              <span class="section-title" style="display:block;">Columns (Order & Visibility)</span>
+              <span class="section-sub">Drag rows or use ▲/▼ to reorder</span>
+            </div>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <button type="button" id="btn-cols-all" class="link-btn">All</button>
+              <span style="color:var(--border-strong)">|</span>
+              <button type="button" id="btn-cols-min" class="link-btn">Minimal</button>
+            </div>
+          </div>
+          <div id="gen-col-list" class="col-list"></div>
+        </div>
+
+        <!-- Password Constructor -->
+        <div class="section-box">
+          <div class="section-title-row">
+            <span class="section-title">Password Constructor</span>
+            <span id="pw-strength" class="rule-pill">Strong</span>
+          </div>
+
+          <label class="rule-card">
+            <div class="rule-card-left">
+              <input type="checkbox" id="chk-start-end-letter" checked />
+              <div>
+                <span class="rule-title">Start & End with a Letter</span>
+                <span class="rule-desc">1st & last chars guaranteed A-Z / a-z</span>
+              </div>
+            </div>
+            <span class="rule-pill">A...z</span>
+          </label>
+
+          <label class="rule-card indigo">
+            <div class="rule-card-left">
+              <input type="checkbox" id="chk-same-password" />
+              <div>
+                <span class="rule-title">Same password for all</span>
+                <span class="rule-desc">Identical password across all rows</span>
+              </div>
+            </div>
+            <span class="rule-pill">Same</span>
+          </label>
+
+          <div>
+            <div class="section-title-row" style="margin-bottom:4px;">
+              <label for="pw-length" class="field-label" style="margin:0;">Password Length</label>
+              <span id="pw-length-val" class="rule-pill">12</span>
+            </div>
+            <input type="range" id="pw-length" min="6" max="32" value="12" />
+          </div>
+
+          <div class="char-grid">
+            <label class="char-opt"><input type="checkbox" id="chk-upper" checked /><span>ABC <small>(Upper)</small></span></label>
+            <label class="char-opt"><input type="checkbox" id="chk-lower" checked /><span>abc <small>(Lower)</small></span></label>
+            <label class="char-opt"><input type="checkbox" id="chk-numbers" checked /><span>123 <small>(Digits)</small></span></label>
+            <label class="char-opt"><input type="checkbox" id="chk-symbols" checked /><span>@#$ <small>(Symbols)</small></span></label>
+          </div>
+        </div>
+
+        <button type="button" id="btn-generate" class="btn btn-dark">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M23 4v6h-6M1 20v-6h6" />
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+          </svg>
+          Generate New Data
+        </button>
+      </aside>
+
+      <!-- Main Table Area -->
+      <section class="workspace">
+        <div class="card toolbar-card">
+          <div class="toolbar-info">
+            <h3>
+              Ready for Google Sheets
+              <span id="gen-row-badge" class="pill">15 rows</span>
+              <span id="gen-col-badge" class="pill green">8 cols</span>
+            </h3>
+            <p class="toolbar-hint">Click copy, select cell <kbd>A1</kbd> in Google Sheets, and press <kbd>Ctrl + V</kbd>.</p>
+          </div>
+
+          <div class="toolbar-actions">
+            <label class="chk-pill">
+              <input type="checkbox" id="gen-chk-headers" />
+              <span>Include Headers</span>
+            </label>
+            <button type="button" id="gen-btn-csv" class="btn btn-outline">Export CSV</button>
+            <button type="button" id="gen-btn-copy" class="btn btn-primary">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span id="gen-copy-label">Copy for Google Sheets</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <div class="table-scroll">
+            <table>
+              <thead id="gen-thead"></thead>
+              <tbody id="gen-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- VIEW 2: ACCOUNT ANALYZER -->
+  <main id="view-analyzer" class="container hidden">
+    <div class="grid-layout">
+      <!-- Sidebar Input -->
+      <aside class="card sidebar-card">
+        <div class="card-header">
+          <h2>Paste Accounts Input</h2>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" id="btn-load-sample" class="link-btn indigo">Load Sample</button>
+            <span style="color:var(--border-strong)">|</span>
+            <button type="button" id="btn-clear-ana" class="link-btn">Clear</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title-row" style="margin-bottom:6px;">
+            <label for="ana-input" class="field-label" style="margin:0;">Emails or Google Sheets Rows</label>
+            <span id="ana-detected-badge" class="pill indigo">0 detected</span>
+          </div>
+          <textarea id="ana-input" rows="9" placeholder="Paste accounts here, e.g.:&#10;james_carter482@yahoo.com&#10;sarah.connor91@hotmail.com&#10;michael_scott77@yahoo.com"></textarea>
+          <p class="section-sub" style="margin-top:6px;">Automatically extracts the email address even if pasted with passwords or extra columns.</p>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title-row">
+            <div>
+              <span class="section-title" style="display:block;">Extracted Columns</span>
+              <span class="section-sub">Drag rows or use ▲/▼ to reorder</span>
+            </div>
+            <button type="button" id="btn-ana-reset" class="link-btn indigo">Reset</button>
+          </div>
+          <div id="ana-col-list" class="col-list"></div>
+        </div>
+
+        <button type="button" id="btn-analyze" class="btn btn-indigo">Analyze Accounts</button>
+      </aside>
+
+      <!-- Main Analyzed Table -->
+      <section class="workspace">
+        <div class="card toolbar-card">
+          <div class="toolbar-info">
+            <h3>
+              Extracted Names & Accounts
+              <span id="ana-row-badge" class="pill indigo">0 accounts</span>
+            </h3>
+            <p class="toolbar-hint">Automatically parses Full Name, First Name & Last Name ready for Google Sheets.</p>
+          </div>
+
+          <div class="toolbar-actions">
+            <label class="chk-pill">
+              <input type="checkbox" id="ana-chk-headers" />
+              <span>Include Headers</span>
+            </label>
+            <button type="button" id="ana-btn-csv" class="btn btn-outline">Export CSV</button>
+            <button type="button" id="ana-btn-copy" class="btn btn-primary">
+              <span id="ana-copy-label">Copy for Google Sheets</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <div class="table-scroll">
+            <table>
+              <thead id="ana-thead"></thead>
+              <tbody id="ana-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <textarea id="clipboard-helper" class="sr-only" aria-hidden="true"></textarea>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. DATASETS (US NAMES & REAL MATCHING US ZIP CODES / STATES / CITIES)
+         ===================================================================== */
+      const US_FIRST_NAMES = [
+        'James', 'Liam', 'Noah', 'Oliver', 'Ethan', 'Lucas', 'Mason', 'Logan', 'Alexander', 'Jacob',
+        'Michael', 'Daniel', 'Henry', 'Jackson', 'Sebastian', 'Jack', 'Aiden', 'Owen', 'Samuel', 'Matthew',
+        'Joseph', 'Levi', 'Mateo', 'David', 'John', 'Wyatt', 'Carter', 'Julian', 'Luke', 'Grayson',
+        'Isaac', 'Jayden', 'Theodore', 'Gabriel', 'Anthony', 'Dylan', 'Leo', 'Lincoln', 'Jaxon', 'Asher',
+        'Christopher', 'Joshua', 'Andrew', 'Caleb', 'Ryan', 'Nathan', 'Adrian', 'Christian', 'Maverick', 'Colton',
+        'Emma', 'Olivia', 'Ava', 'Sophia', 'Isabella', 'Mia', 'Charlotte', 'Amelia', 'Harper', 'Evelyn',
+        'Abigail', 'Emily', 'Ella', 'Elizabeth', 'Camila', 'Luna', 'Sofia', 'Avery', 'Mila', 'Scarlett',
+        'Eleanor', 'Madison', 'Layla', 'Penelope', 'Aria', 'Chloe', 'Grace', 'Ellie', 'Nora', 'Hazel',
+        'Zoey', 'Riley', 'Victoria', 'Lily', 'Aurora', 'Violet', 'Nova', 'Hannah', 'Emilia', 'Zoe',
+        'Stella', 'Everly', 'Isla', 'Leah', 'Lillian', 'Addison', 'Willow', 'Lucy', 'Paisley', 'Natalie'
+      ];
+
+      const US_LAST_NAMES = [
+        'Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Rodriguez', 'Martinez',
+        'Hernandez', 'Lopez', 'Gonzalez', 'Wilson', 'Anderson', 'Thomas', 'Taylor', 'Moore', 'Jackson', 'Martin',
+        'Lee', 'Perez', 'Thompson', 'White', 'Harris', 'Sanchez', 'Clark', 'Ramirez', 'Lewis', 'Robinson',
+        'Walker', 'Young', 'Allen', 'King', 'Wright', 'Scott', 'Torres', 'Nguyen', 'Hill', 'Flores',
+        'Green', 'Adams', 'Nelson', 'Baker', 'Hall', 'Rivera', 'Campbell', 'Mitchell', 'Carter', 'Roberts',
+        'Gomez', 'Phillips', 'Evans', 'Turner', 'Diaz', 'Parker', 'Cruz', 'Edwards', 'Collins', 'Reyes',
+        'Stewart', 'Morris', 'Morales', 'Murphy', 'Cook', 'Rogers', 'Gutierrez', 'Ortiz', 'Morgan', 'Cooper',
+        'Peterson', 'Bailey', 'Reed', 'Kelly', 'Howard', 'Ramos', 'Kim', 'Cox', 'Ward', 'Richardson'
+      ];
+
+      const US_LOCATIONS = [
+        { state: 'California (CA)', city: 'Los Angeles', zip: '90012' },
+        { state: 'California (CA)', city: 'Beverly Hills', zip: '90210' },
+        { state: 'California (CA)', city: 'San Francisco', zip: '94107' },
+        { state: 'California (CA)', city: 'San Diego', zip: '92101' },
+        { state: 'New York (NY)', city: 'New York', zip: '10001' },
+        { state: 'New York (NY)', city: 'Brooklyn', zip: '11201' },
+        { state: 'New York (NY)', city: 'Buffalo', zip: '14202' },
+        { state: 'Texas (TX)', city: 'Austin', zip: '78701' },
+        { state: 'Texas (TX)', city: 'Houston', zip: '77002' },
+        { state: 'Texas (TX)', city: 'Dallas', zip: '75201' },
+        { state: 'Texas (TX)', city: 'San Antonio', zip: '78205' },
+        { state: 'Florida (FL)', city: 'Miami', zip: '33131' },
+        { state: 'Florida (FL)', city: 'Miami Beach', zip: '33139' },
+        { state: 'Florida (FL)', city: 'Orlando', zip: '32801' },
+        { state: 'Florida (FL)', city: 'Tampa', zip: '33602' },
+        { state: 'Illinois (IL)', city: 'Chicago', zip: '60611' },
+        { state: 'Illinois (IL)', city: 'Naperville', zip: '60540' },
+        { state: 'Pennsylvania (PA)', city: 'Philadelphia', zip: '19103' },
+        { state: 'Pennsylvania (PA)', city: 'Pittsburgh', zip: '15222' },
+        { state: 'Ohio (OH)', city: 'Columbus', zip: '43215' },
+        { state: 'Ohio (OH)', city: 'Cleveland', zip: '44114' },
+        { state: 'Georgia (GA)', city: 'Atlanta', zip: '30303' },
+        { state: 'Georgia (GA)', city: 'Savannah', zip: '31401' },
+        { state: 'North Carolina (NC)', city: 'Charlotte', zip: '28202' },
+        { state: 'North Carolina (NC)', city: 'Raleigh', zip: '27601' },
+        { state: 'Michigan (MI)', city: 'Detroit', zip: '48226' },
+        { state: 'New Jersey (NJ)', city: 'Newark', zip: '07102' },
+        { state: 'Virginia (VA)', city: 'Arlington', zip: '22201' },
+        { state: 'Washington (WA)', city: 'Seattle', zip: '98101' },
+        { state: 'Arizona (AZ)', city: 'Phoenix', zip: '85004' },
+        { state: 'Arizona (AZ)', city: 'Scottsdale', zip: '85251' },
+        { state: 'Massachusetts (MA)', city: 'Boston', zip: '02116' },
+        { state: 'Tennessee (TN)', city: 'Nashville', zip: '37203' },
+        { state: 'Colorado (CO)', city: 'Denver', zip: '80202' },
+        { state: 'Nevada (NV)', city: 'Las Vegas', zip: '89109' },
+        { state: 'Oregon (OR)', city: 'Portland', zip: '97204' }
+      ];
+
+      const STREET_NAMES = [
+        'Oak', 'Maple', 'Cedar', 'Pine', 'Elm', 'Washington', 'Lake', 'Hill', 'Park', 'Main',
+        'Sunset', 'Highland', 'Madison', 'Jefferson', 'Lincoln', 'Franklin', 'Broadway', 'Beacon',
+        'Chestnut', 'Walnut', 'Spruce', 'Willow', 'Birch', 'River', 'Meadow', 'Spring', 'Church',
+        'Market', 'Lexington', 'Peachtree', 'Magnolia', 'Evergreen', 'Sycamore', 'Harbor', 'Ridge'
+      ];
+
+      const STREET_TYPES = ['St', 'Ave', 'Blvd', 'Dr', 'Ln', 'Rd', 'Way', 'Ct', 'Pkwy', 'Pl'];
+
+      const CHARS = {
+        upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+        lower: 'abcdefghijklmnopqrstuvwxyz',
+        numbers: '0123456789',
+        symbols: '!@#$%^&*'
+      };
+
+      const DEFAULT_GEN_COLS = [
+        { key: 'account', label: 'Account', badge: '@yahoo', visible: true },
+        { key: 'fullName', label: 'Full Name', badge: 'Full', visible: true },
+        { key: 'firstName', label: 'First Name', badge: 'US', visible: true },
+        { key: 'lastName', label: 'Last Name', badge: 'US', visible: true },
+        { key: 'password', label: 'Password', badge: 'Pass', visible: true },
+        { key: 'postalCode', label: 'Postal Code', badge: 'ZIP', visible: true },
+        { key: 'state', label: 'State', badge: 'State', visible: true },
+        { key: 'address', label: 'Address', badge: 'Street', visible: true }
+      ];
+
+      const DEFAULT_ANA_COLS = [
+        { key: 'account', label: 'Account', badge: 'Email', visible: true },
+        { key: 'fullName', label: 'Full Name', badge: 'Full', visible: true },
+        { key: 'firstName', label: 'First Name', badge: 'First', visible: true },
+        { key: 'lastName', label: 'Last Name', badge: 'Last', visible: true },
+        { key: 'provider', label: 'Provider', badge: 'Host', visible: true }
+      ];
+
+      /* =====================================================================
+         2. STATE
+         ===================================================================== */
+      let genCols = DEFAULT_GEN_COLS.map(c => ({ ...c }));
+      let genRecords = [];
+
+      let anaCols = DEFAULT_ANA_COLS.map(c => ({ ...c }));
+      let anaRecords = [];
+
+      /* =====================================================================
+         3. UTILITIES
+         ===================================================================== */
+      function randInt(max) {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const arr = new Uint32Array(1);
+          window.crypto.getRandomValues(arr);
+          return arr[0] % max;
+        }
+        return Math.floor(Math.random() * max);
+      }
+
+      function pick(arr) {
+        return arr[randInt(arr.length)];
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function capitalize(word) {
+        if (!word) return '';
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      }
+
+      function showToast(msg, type) {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'toast' + (type === 'success' ? ' success' : '');
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s';
+          setTimeout(() => el.remove(), 220);
+        }, 2400);
+      }
+
+      function copyToClipboard(text) {
+        const helper = document.getElementById('clipboard-helper');
+        helper.value = text;
+        helper.select();
+        helper.setSelectionRange(0, text.length);
+        try {
+          return document.execCommand('copy');
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function downloadCSV(filename, headers, rows) {
+        const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
+        const lines = [headers.map(esc).join(',')];
+        rows.forEach(r => lines.push(r.map(esc).join(',')));
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* =====================================================================
+         4. VIEW SWITCHING (TABS)
+         ===================================================================== */
+      const tabGen = document.getElementById('tab-generator');
+      const tabAna = document.getElementById('tab-analyzer');
+      const viewGen = document.getElementById('view-generator');
+      const viewAna = document.getElementById('view-analyzer');
+
+      tabGen.addEventListener('click', () => {
+        tabGen.classList.add('active');
+        tabAna.classList.remove('active');
+        viewGen.classList.remove('hidden');
+        viewAna.classList.add('hidden');
+      });
+
+      tabAna.addEventListener('click', () => {
+        tabAna.classList.add('active');
+        tabGen.classList.remove('active');
+        viewAna.classList.remove('hidden');
+        viewGen.classList.add('hidden');
+      });
+
+      /* =====================================================================
+         5. DRAG & DROP + MOVE UP/DOWN COLUMN LIST RENDERER
+         ===================================================================== */
+      function renderColumnManager(containerId, colsArray, onUpdate) {
+        const container = document.getElementById(containerId);
+        let dragSrcIdx = null;
+
+        container.innerHTML = colsArray.map((col, idx) => `
+          <div class="col-item" draggable="true" data-idx="${idx}">
+            <div class="col-item-left">
+              <span class="drag-handle" title="Drag to reorder">⋮⋮</span>
+              <input type="checkbox" data-action="toggle" data-idx="${idx}" ${col.visible ? 'checked' : ''} />
+              <span class="col-name ${col.visible ? '' : 'muted'}">${idx + 1}. ${escapeHTML(col.label)}</span>
+            </div>
+            <div class="col-item-right">
+              <span class="col-badge">${escapeHTML(col.badge)}</span>
+              <button type="button" class="move-btn" data-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="Move Up">▲</button>
+              <button type="button" class="move-btn" data-action="down" data-idx="${idx}" ${idx === colsArray.length - 1 ? 'disabled' : ''} title="Move Down">▼</button>
+            </div>
+          </div>
+        `).join('');
+
+        // Checkbox & Move Up/Down Events
+        container.querySelectorAll('input[data-action="toggle"]').forEach(chk => {
+          chk.addEventListener('change', (e) => {
+            const i = parseInt(e.target.dataset.idx, 10);
+            const visibleCount = colsArray.filter(c => c.visible).length;
+            if (!e.target.checked && visibleCount <= 1) {
+              e.target.checked = true;
+              showToast('At least one column must stay visible.');
+              return;
+            }
+            colsArray[i].visible = e.target.checked;
+            onUpdate();
+          });
+        });
+
+        container.querySelectorAll('button[data-action="up"]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const i = parseInt(btn.dataset.idx, 10);
+            if (i > 0) {
+              const temp = colsArray[i - 1];
+              colsArray[i - 1] = colsArray[i];
+              colsArray[i] = temp;
+              onUpdate();
+            }
+          });
+        });
+
+        container.querySelectorAll('button[data-action="down"]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const i = parseInt(btn.dataset.idx, 10);
+            if (i < colsArray.length - 1) {
+              const temp = colsArray[i + 1];
+              colsArray[i + 1] = colsArray[i];
+              colsArray[i] = temp;
+              onUpdate();
+            }
+          });
+        });
+
+        // HTML5 Drag & Drop Events
+        const items = container.querySelectorAll('.col-item');
+        items.forEach(item => {
+          item.addEventListener('dragstart', (e) => {
+            dragSrcIdx = parseInt(item.dataset.idx, 10);
+            item.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', String(dragSrcIdx));
+          });
+
+          item.addEventListener('dragend', () => {
+            item.classList.remove('dragging');
+            items.forEach(el => el.classList.remove('drag-over'));
+            dragSrcIdx = null;
+          });
+
+          item.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            const targetIdx = parseInt(item.dataset.idx, 10);
+            if (dragSrcIdx !== null && dragSrcIdx !== targetIdx) {
+              item.classList.add('drag-over');
+            }
+          });
+
+          item.addEventListener('dragleave', () => {
+            item.classList.remove('drag-over');
+          });
+
+          item.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const targetIdx = parseInt(item.dataset.idx, 10);
+            if (dragSrcIdx === null || dragSrcIdx === targetIdx) return;
+            const moved = colsArray.splice(dragSrcIdx, 1)[0];
+            colsArray.splice(targetIdx, 0, moved);
+            onUpdate();
+          });
+        });
+      }
+
+      /* =====================================================================
+         6. DATA GENERATOR LOGIC
+         ===================================================================== */
+      function buildDigits(count) {
+        const n = Math.max(0, Math.min(6, parseInt(count, 10) || 0));
+        if (n === 0) return '';
+        let out = '';
+        for (let i = 0; i < n; i++) {
+          out += (i === 0 && n > 1) ? String(1 + randInt(9)) : String(randInt(10));
+        }
+        return out;
+      }
+
+      function buildEmail(first, last, digits, provider) {
+        const f = first.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const l = last.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const domain = provider === 'mixed'
+          ? (randInt(2) === 0 ? 'yahoo.com' : 'hotmail.com')
+          : provider;
+        return `${f}_${l}${digits}@${domain}`;
+      }
+
+      function buildPassword(len, opts) {
+        const pools = [];
+        if (opts.upper) pools.push(CHARS.upper);
+        if (opts.lower) pools.push(CHARS.lower);
+        if (opts.numbers) pools.push(CHARS.numbers);
+        if (opts.symbols) pools.push(CHARS.symbols);
+        if (pools.length === 0) pools.push(CHARS.lower, CHARS.numbers);
+
+        const allChars = pools.join('');
+        let letters = '';
+        if (opts.upper) letters += CHARS.upper;
+        if (opts.lower) letters += CHARS.lower;
+        if (!letters) letters = CHARS.lower + CHARS.upper;
+
+        if (opts.startEndLetter && len >= 2) {
+          const first = letters[randInt(letters.length)];
+          const last = letters[randInt(letters.length)];
+          const midLen = len - 2;
+          const mid = [];
+
+          const extras = [];
+          if (opts.numbers) extras.push(CHARS.numbers);
+          if (opts.symbols) extras.push(CHARS.symbols);
+
+          for (let i = 0; i < extras.length && mid.length < midLen; i++) {
+            mid.push(extras[i][randInt(extras[i].length)]);
+          }
+          while (mid.length < midLen) {
+            mid.push(allChars[randInt(allChars.length)]);
+          }
+          for (let i = mid.length - 1; i > 0; i--) {
+            const j = randInt(i + 1);
+            const t = mid[i];
+            mid[i] = mid[j];
+            mid[j] = t;
+          }
+          return first + mid.join('') + last;
+        }
+
+        const out = [];
+        for (let i = 0; i < pools.length && out.length < len; i++) {
+          out.push(pools[i][randInt(pools[i].length)]);
+        }
+        while (out.length < len) {
+          out.push(allChars[randInt(allChars.length)]);
+        }
+        for (let i = out.length - 1; i > 0; i--) {
+          const j = randInt(i + 1);
+          const t = out[i];
+          out[i] = out[j];
+          out[j] = t;
+        }
+        return out.join('');
+      }
+
+      function getPwOptions() {
+        const u = document.getElementById('chk-upper');
+        const l = document.getElementById('chk-lower');
+        const n = document.getElementById('chk-numbers');
+        const s = document.getElementById('chk-symbols');
+        if (!u.checked && !l.checked && !n.checked && !s.checked) {
+          l.checked = true;
+        }
+        return {
+          upper: u.checked,
+          lower: l.checked,
+          numbers: n.checked,
+          symbols: s.checked,
+          startEndLetter: document.getElementById('chk-start-end-letter').checked
+        };
+      }
+
+      function updateStrengthLabel() {
+        const len = parseInt(document.getElementById('pw-length').value, 10);
+        const badge = document.getElementById('pw-strength');
+        if (len >= 12) badge.textContent = 'Strong';
+        else if (len >= 8) badge.textContent = 'Medium';
+        else badge.textContent = 'Basic';
+      }
+
+      function generateUSData() {
+        const rowInput = document.getElementById('row-count');
+        let count = parseInt(rowInput.value, 10);
+        if (isNaN(count) || count < 1) count = 1;
+        if (count > 1000) {
+          count = 1000;
+          rowInput.value = 1000;
+        }
+
+        const digitInput = document.getElementById('account-digits');
+        let digitsLen = parseInt(digitInput.value, 10);
+        if (isNaN(digitsLen) || digitsLen < 0) digitsLen = 0;
+        if (digitsLen > 6) {
+          digitsLen = 6;
+          digitInput.value = 6;
+        }
+
+        const provider = document.getElementById('account-domain').value;
+        const pwLen = parseInt(document.getElementById('pw-length').value, 10);
+        const pwOpts = getPwOptions();
+        const samePw = document.getElementById('chk-same-password').checked;
+        const sharedPw = samePw ? buildPassword(pwLen, pwOpts) : '';
+
+        const list = [];
+        for (let i = 0; i < count; i++) {
+          const firstName = pick(US_FIRST_NAMES);
+          const lastName = pick(US_LAST_NAMES);
+          const fullName = `${firstName} ${lastName}`;
+          const digits = buildDigits(digitsLen);
+          const account = buildEmail(firstName, lastName, digits, provider);
+          const loc = pick(US_LOCATIONS);
+          const house = 100 + randInt(9899);
+          const address = `${house} ${pick(STREET_NAMES)} ${pick(STREET_TYPES)}, ${loc.city}`;
+
+          list.push({
+            account,
+            fullName,
+            firstName,
+            lastName,
+            digits,
+            password: samePw ? sharedPw : buildPassword(pwLen, pwOpts),
+            postalCode: loc.zip,
+            state: loc.state,
+            address
+          });
+        }
+
+        genRecords = list;
+        renderGenTable();
+        updateStrengthLabel();
+      }
+
+      function refreshAccountsInPlace() {
+        const digitInput = document.getElementById('account-digits');
+        let digitsLen = parseInt(digitInput.value, 10);
+        if (isNaN(digitsLen) || digitsLen < 0) digitsLen = 0;
+        if (digitsLen > 6) {
+          digitsLen = 6;
+          digitInput.value = 6;
+        }
+        const provider = document.getElementById('account-domain').value;
+        genRecords.forEach(r => {
+          if (r.digits.length !== digitsLen) {
+            r.digits = buildDigits(digitsLen);
+          }
+          r.account = buildEmail(r.firstName, r.lastName, r.digits, provider);
+        });
+        renderGenTable();
+      }
+
+      function refreshPasswordsInPlace() {
+        if (!genRecords.length) return;
+        const pwLen = parseInt(document.getElementById('pw-length').value, 10);
+        const pwOpts = getPwOptions();
+        const samePw = document.getElementById('chk-same-password').checked;
+        if (samePw) {
+          const shared = genRecords[0].password || buildPassword(pwLen, pwOpts);
+          genRecords.forEach(r => { r.password = shared; });
+        } else {
+          genRecords.forEach(r => { r.password = buildPassword(pwLen, pwOpts); });
+        }
+        renderGenTable();
+      }
+
+      function renderGenTable() {
+        const activeCols = genCols.filter(c => c.visible);
+        document.getElementById('gen-row-badge').textContent = `${genRecords.length} rows`;
+        document.getElementById('gen-col-badge').textContent = `${activeCols.length} cols`;
+
+        const thead = document.getElementById('gen-thead');
+        thead.innerHTML = `
+          <tr>
+            <th style="width:40px;">#</th>
+            ${activeCols.map(c => `
+              <th>
+                <div class="th-inner">
+                  <span>${escapeHTML(c.label)}</span>
+                  <button type="button" class="icon-copy-btn" data-copy-col="${c.key}" title="Copy column">
+                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                </div>
+              </th>
+            `).join('')}
+            <th style="text-align:right; width:50px;">Row</th>
+          </tr>
+        `;
+
+        const tbody = document.getElementById('gen-tbody');
+        tbody.innerHTML = genRecords.map((row, idx) => {
+          const cells = activeCols.map(c => {
+            const val = escapeHTML(row[c.key]);
+            if (c.key === 'account') {
+              return `<td class="cell-copy" data-cell="${idx}:${c.key}" title="Click to copy"><span class="chip-email">${val}</span></td>`;
+            }
+            if (c.key === 'fullName') {
+              return `<td class="cell-copy" data-cell="${idx}:${c.key}" style="font-weight:700;" title="Click to copy">${val}</td>`;
+            }
+            if (c.key === 'password') {
+              return `<td class="cell-copy" data-cell="${idx}:${c.key}" title="Click to copy"><span class="chip-pw">${val}</span></td>`;
+            }
+            if (c.key === 'postalCode') {
+              return `<td class="cell-copy" data-cell="${idx}:${c.key}" title="Click to copy"><span class="chip-zip">${val}</span></td>`;
+            }
+            return `<td class="cell-copy" data-cell="${idx}:${c.key}" title="Click to copy">${val}</td>`;
+          }).join('');
+
+          return `
+            <tr>
+              <td class="row-num">${idx + 1}</td>
+              ${cells}
+              <td style="text-align:right;">
+                <button type="button" class="icon-copy-btn" data-copy-row="${idx}" title="Copy row for Google Sheets">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // Delegate cell, row, and column copy clicks
+        thead.querySelectorAll('[data-copy-col]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.copyCol;
+            const colObj = genCols.find(c => c.key === key);
+            const includeHeaders = document.getElementById('gen-chk-headers').checked;
+            const lines = includeHeaders ? [colObj.label] : [];
+            genRecords.forEach(r => lines.push(r[key]));
+            if (copyToClipboard(lines.join('\n'))) {
+              showToast(`Copied ${genRecords.length} ${colObj.label} values!`, 'success');
+            }
+          });
+        });
+
+        tbody.querySelectorAll('[data-copy-row]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.copyRow, 10);
+            const row = genRecords[idx];
+            const tsv = activeCols.map(c => row[c.key]).join('\t');
+            if (copyToClipboard(tsv)) {
+              showToast(`Copied row #${idx + 1} for Google Sheets!`, 'success');
+            }
+          });
+        });
+
+        tbody.querySelectorAll('[data-cell]').forEach(td => {
+          td.addEventListener('click', () => {
+            const [idxStr, key] = td.dataset.cell.split(':');
+            const val = genRecords[parseInt(idxStr, 10)][key];
+            if (copyToClipboard(val)) {
+              showToast(`Copied: ${val}`);
+            }
+          });
+        });
+      }
+
+      /* =====================================================================
+         7. ACCOUNT ANALYZER LOGIC
+         ===================================================================== */
+      function parseEmailAccount(email) {
+        const partsAt = email.split('@');
+        const local = partsAt[0] || '';
+        const domain = (partsAt[1] || '').toLowerCase();
+
+        let provider = partsAt[1] || 'Unknown';
+        if (domain.includes('yahoo')) provider = 'Yahoo';
+        else if (domain.includes('hotmail')) provider = 'Hotmail';
+        else if (domain.includes('outlook')) provider = 'Outlook';
+        else if (domain.includes('gmail')) provider = 'Gmail';
+        else if (domain.includes('aol')) provider = 'AOL';
+        else if (domain.includes('icloud')) provider = 'iCloud';
+
+        let clean = local.split('+')[0].replace(/[0-9]+$/g, '');
+        clean = clean.replace(/[0-9]+/g, ' ').trim();
+        const tokens = clean.split(/[._\-\s]+/).filter(Boolean);
+
+        let firstName = '';
+        let lastName = '';
+
+        if (tokens.length >= 2) {
+          firstName = capitalize(tokens[0]);
+          lastName = tokens.slice(1).map(capitalize).join(' ');
+        } else if (tokens.length === 1) {
+          const camel = tokens[0].replace(/([a-z])([A-Z])/g, '$1 $2').split(' ');
+          if (camel.length >= 2) {
+            firstName = capitalize(camel[0]);
+            lastName = camel.slice(1).map(capitalize).join(' ');
+          } else {
+            firstName = capitalize(tokens[0]);
+          }
+        }
+
+        const fullName = lastName ? `${firstName} ${lastName}` : firstName;
+        return {
+          account: email,
+          fullName,
+          firstName,
+          lastName,
+          provider
+        };
+      }
+
+      function analyzeInputAccounts() {
+        const text = document.getElementById('ana-input').value || '';
+        const lines = text.split(/\r?\n/);
+        const regex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+        const parsed = [];
+
+        lines.forEach(line => {
+          const match = line.trim().match(regex);
+          if (match) {
+            parsed.push(parseEmailAccount(match[0].toLowerCase()));
+          }
+        });
+
+        anaRecords = parsed;
+        document.getElementById('ana-detected-badge').textContent = `${parsed.length} detected`;
+        renderAnaTable();
+      }
+
+      function renderAnaTable() {
+        const activeCols = anaCols.filter(c => c.visible);
+        document.getElementById('ana-row-badge').textContent = `${anaRecords.length} accounts`;
+
+        const thead = document.getElementById('ana-thead');
+        thead.innerHTML = `
+          <tr>
+            <th style="width:40px;">#</th>
+            ${activeCols.map(c => `
+              <th>
+                <div class="th-inner">
+                  <span>${escapeHTML(c.label)}</span>
+                  <button type="button" class="icon-copy-btn" data-ana-col="${c.key}" title="Copy column">
+                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                </div>
+              </th>
+            `).join('')}
+            <th style="text-align:right; width:50px;">Row</th>
+          </tr>
+        `;
+
+        const tbody = document.getElementById('ana-tbody');
+        if (anaRecords.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="${activeCols.length + 2}" class="empty-state">
+                Paste email accounts on the left or click <strong>Load Sample</strong> to extract names automatically.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = anaRecords.map((row, idx) => {
+          const cells = activeCols.map(c => {
+            const val = escapeHTML(row[c.key] || '—');
+            if (c.key === 'account') {
+              return `<td class="cell-copy" data-ana-cell="${idx}:${c.key}"><span class="chip-email indigo">${val}</span></td>`;
+            }
+            if (c.key === 'fullName') {
+              return `<td class="cell-copy" data-ana-cell="${idx}:${c.key}" style="font-weight:700;">${val}</td>`;
+            }
+            return `<td class="cell-copy" data-ana-cell="${idx}:${c.key}">${val}</td>`;
+          }).join('');
+
+          return `
+            <tr>
+              <td class="row-num">${idx + 1}</td>
+              ${cells}
+              <td style="text-align:right;">
+                <button type="button" class="icon-copy-btn" data-ana-row="${idx}" title="Copy row">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        thead.querySelectorAll('[data-ana-col]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.anaCol;
+            const colObj = anaCols.find(c => c.key === key);
+            const includeHeaders = document.getElementById('ana-chk-headers').checked;
+            const lines = includeHeaders ? [colObj.label] : [];
+            anaRecords.forEach(r => lines.push(r[key]));
+            if (copyToClipboard(lines.join('\n'))) {
+              showToast(`Copied ${anaRecords.length} ${colObj.label} values!`, 'success');
+            }
+          });
+        });
+
+        tbody.querySelectorAll('[data-ana-row]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.anaRow, 10);
+            const row = anaRecords[idx];
+            const tsv = activeCols.map(c => row[c.key]).join('\t');
+            if (copyToClipboard(tsv)) {
+              showToast(`Copied row #${idx + 1} for Google Sheets!`, 'success');
+            }
+          });
+        });
+
+        tbody.querySelectorAll('[data-ana-cell]').forEach(td => {
+          td.addEventListener('click', () => {
+            const [idxStr, key] = td.dataset.anaCell.split(':');
+            const val = anaRecords[parseInt(idxStr, 10)][key];
+            if (copyToClipboard(val)) {
+              showToast(`Copied: ${val}`);
+            }
+          });
+        });
+      }
+
+      /* =====================================================================
+         8. WIRE UP ALL CONTROLS
+         ===================================================================== */
+      function syncGenColUI() {
+        renderColumnManager('gen-col-list', genCols, () => {
+          syncGenColUI();
+          renderGenTable();
+        });
+      }
+
+      function syncAnaColUI() {
+        renderColumnManager('ana-col-list', anaCols, () => {
+          syncAnaColUI();
+          renderAnaTable();
+        });
+      }
+
+      // Row count & presets
+      const rowCountEl = document.getElementById('row-count');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+
+      presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          presetBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          rowCountEl.value = btn.dataset.count;
+          generateUSData();
+        });
+      });
+
+      rowCountEl.addEventListener('change', () => {
+        presetBtns.forEach(b => b.classList.toggle('active', b.dataset.count === rowCountEl.value));
+        generateUSData();
+      });
+
+      // Account provider & digits
+      document.getElementById('account-domain').addEventListener('change', () => {
+        refreshAccountsInPlace();
+        showToast('Updated email provider!');
+      });
+
+      document.getElementById('account-digits').addEventListener('change', refreshAccountsInPlace);
+
+      // Column presets
+      document.getElementById('btn-cols-all').addEventListener('click', () => {
+        genCols.forEach(c => { c.visible = true; });
+        syncGenColUI();
+        renderGenTable();
+      });
+
+      document.getElementById('btn-cols-min').addEventListener('click', () => {
+        genCols.forEach(c => {
+          c.visible = (c.key === 'account' || c.key === 'fullName' || c.key === 'password');
+        });
+        syncGenColUI();
+        renderGenTable();
+      });
+
+      // Password options
+      const pwSlider = document.getElementById('pw-length');
+      pwSlider.addEventListener('input', () => {
+        document.getElementById('pw-length-val').textContent = pwSlider.value;
+        updateStrengthLabel();
+      });
+      pwSlider.addEventListener('change', refreshPasswordsInPlace);
+
+      document.getElementById('chk-start-end-letter').addEventListener('change', refreshPasswordsInPlace);
+      ['chk-upper', 'chk-lower', 'chk-numbers', 'chk-symbols'].forEach(id => {
+        document.getElementById(id).addEventListener('change', refreshPasswordsInPlace);
+      });
+
+      document.getElementById('chk-same-password').addEventListener('change', (e) => {
+        refreshPasswordsInPlace();
+        showToast(e.target.checked ? 'Same password applied to all rows!' : 'Unique passwords generated!');
+      });
+
+      // Generate & Reset
+      document.getElementById('btn-generate').addEventListener('click', generateUSData);
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        rowCountEl.value = 15;
+        presetBtns.forEach(b => b.classList.toggle('active', b.dataset.count === '15'));
+        document.getElementById('account-domain').value = 'yahoo.com';
+        document.getElementById('account-digits').value = 3;
+        genCols = DEFAULT_GEN_COLS.map(c => ({ ...c }));
+        syncGenColUI();
+        document.getElementById('chk-start-end-letter').checked = true;
+        document.getElementById('chk-same-password').checked = false;
+        pwSlider.value = 12;
+        document.getElementById('pw-length-val').textContent = '12';
+        ['chk-upper', 'chk-lower', 'chk-numbers', 'chk-symbols'].forEach(id => {
+          document.getElementById(id).checked = true;
+        });
+        document.getElementById('gen-chk-headers').checked = false;
+        generateUSData();
+        showToast('Reset all settings to defaults.');
+      });
+
+      // Generator Copy & Export
+      document.getElementById('gen-btn-copy').addEventListener('click', () => {
+        if (!genRecords.length) return;
+        const activeCols = genCols.filter(c => c.visible);
+        const includeHeaders = document.getElementById('gen-chk-headers').checked;
+        const lines = [];
+        if (includeHeaders) lines.push(activeCols.map(c => c.label).join('\t'));
+        genRecords.forEach(r => lines.push(activeCols.map(c => r[c.key]).join('\t')));
+
+        if (copyToClipboard(lines.join('\n'))) {
+          const lbl = document.getElementById('gen-copy-label');
+          lbl.textContent = 'Copied!';
+          showToast(`Copied ${genRecords.length} rows for Google Sheets!`, 'success');
+          setTimeout(() => { lbl.textContent = 'Copy for Google Sheets'; }, 1800);
+        }
+      });
+
+      document.getElementById('gen-btn-csv').addEventListener('click', () => {
+        if (!genRecords.length) return;
+        const activeCols = genCols.filter(c => c.visible);
+        downloadCSV(
+          `sheetgen_us_${genRecords.length}_rows.csv`,
+          activeCols.map(c => c.label),
+          genRecords.map(r => activeCols.map(c => r[c.key]))
+        );
+        showToast('Exported CSV file!', 'success');
+      });
+
+      // Analyzer Controls
+      document.getElementById('ana-input').addEventListener('input', analyzeInputAccounts);
+      document.getElementById('btn-analyze').addEventListener('click', () => {
+        analyzeInputAccounts();
+        showToast(`Analyzed ${anaRecords.length} accounts!`, 'success');
+      });
+
+      document.getElementById('btn-load-sample').addEventListener('click', () => {
+        document.getElementById('ana-input').value = [
+          'james_carter482@yahoo.com',
+          'sarah.connor91@hotmail.com',
+          'michael_scott77@yahoo.com',
+          'emily_watson205@hotmail.com',
+          'daniel-miller88@yahoo.com',
+          'olivia_brooks14@gmail.com'
+        ].join('\n');
+        analyzeInputAccounts();
+        showToast('Loaded sample accounts!');
+      });
+
+      document.getElementById('btn-clear-ana').addEventListener('click', () => {
+        document.getElementById('ana-input').value = '';
+        analyzeInputAccounts();
+      });
+
+      document.getElementById('btn-ana-reset').addEventListener('click', () => {
+        anaCols = DEFAULT_ANA_COLS.map(c => ({ ...c }));
+        syncAnaColUI();
+        renderAnaTable();
+      });
+
+      document.getElementById('ana-btn-copy').addEventListener('click', () => {
+        if (!anaRecords.length) {
+          showToast('Paste some accounts first!');
+          return;
+        }
+        const activeCols = anaCols.filter(c => c.visible);
+        const includeHeaders = document.getElementById('ana-chk-headers').checked;
+        const lines = [];
+        if (includeHeaders) lines.push(activeCols.map(c => c.label).join('\t'));
+        anaRecords.forEach(r => lines.push(activeCols.map(c => r[c.key]).join('\t')));
+
+        if (copyToClipboard(lines.join('\n'))) {
+          const lbl = document.getElementById('ana-copy-label');
+          lbl.textContent = 'Copied!';
+          showToast(`Copied ${anaRecords.length} analyzed rows for Google Sheets!`, 'success');
+          setTimeout(() => { lbl.textContent = 'Copy for Google Sheets'; }, 1800);
+        }
+      });
+
+      document.getElementById('ana-btn-csv').addEventListener('click', () => {
+        if (!anaRecords.length) return;
+        const activeCols = anaCols.filter(c => c.visible);
+        downloadCSV(
+          `analyzed_accounts_${anaRecords.length}.csv`,
+          activeCols.map(c => c.label),
+          anaRecords.map(r => activeCols.map(c => r[c.key]))
+        );
+        showToast('Exported CSV file!', 'success');
+      });
+
+      // Boot
+      syncGenColUI();
+      syncAnaColUI();
+      generateUSData();
+      renderAnaTable();
+    })();
+  </script>
+</body>
+</html>

@@ -993,9 +993,9 @@
               <label for="account-domain" class="field-label">Email Provider</label>
               <select id="account-domain">
                 <option value="yahoo.com" selected>Yahoo (@yahoo.com)</option>
+                <option value="outlook.com">Outlook (@outlook.com)</option>
                 <option value="hotmail.com">Hotmail (@hotmail.com)</option>
-                <option value="mixed">Mixed (Yahoo & Hotmail)</option>
-                <option value="gmail.com">Gmail (@gmail.com)</option>
+                <option value="gmail.com">Google (@gmail.com)</option>
               </select>
             </div>
             <div>
@@ -1513,10 +1513,7 @@
       function buildEmail(first, last, digits, provider) {
         const f = first.toLowerCase().replace(/[^a-z0-9]/g, '');
         const l = last.toLowerCase().replace(/[^a-z0-9]/g, '');
-        const domain = provider === 'mixed'
-          ? (randInt(2) === 0 ? 'yahoo.com' : 'hotmail.com')
-          : provider;
-        return `${f}_${l}${digits}@${domain}`;
+        return `${f}_${l}${digits}@${provider}`;
       }
 
       function buildPassword(len, opts) {

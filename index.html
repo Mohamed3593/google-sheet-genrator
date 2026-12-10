@@ -287,6 +287,7 @@
     }
 
     input[type="number"],
+    input[type="text"],
     select,
     textarea {
       width: 100%;
@@ -311,10 +312,63 @@
     }
 
     input[type="number"]:focus,
+    input[type="text"]:focus,
     select:focus,
     textarea:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(16, 124, 65, 0.12);
+    }
+
+    /* Editable Account Format Input */
+    .formula-input {
+      width: 156px !important;
+      padding: 4px 9px !important;
+      font-family: var(--font-mono) !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      color: var(--primary) !important;
+      background: var(--surface) !important;
+      border: 1px solid var(--primary-border) !important;
+      border-radius: 6px !important;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .formula-input:hover {
+      border-color: var(--primary) !important;
+      background: var(--primary-light) !important;
+    }
+
+    .formula-input:focus {
+      background: var(--surface) !important;
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 3px rgba(16, 124, 65, 0.15) !important;
+    }
+
+    .formula-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .formula-chip {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .formula-chip:hover,
+    .formula-chip.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
     }
 
     .preset-grid {
@@ -864,6 +918,34 @@
       font-size: 13.5px;
     }
 
+    /* Footer */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 14px 20px;
+      text-align: center;
+      margin-top: auto;
+    }
+
+    .footer-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-author {
+      color: var(--primary);
+      font-weight: 700;
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      padding: 2px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
     /* Toast */
     #toast-container {
       position: fixed;
@@ -900,11 +982,13 @@
     }
 
     .sr-only {
-      position: absolute;
+      position: fixed;
+      top: 0;
+      left: 0;
       width: 1px;
       height: 1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
+      opacity: 0;
+      pointer-events: none;
     }
   </style>
 </head>
@@ -970,9 +1054,9 @@
         <div>
           <div class="section-title-row" style="margin-bottom:6px;">
             <label for="row-count" class="field-label" style="margin:0;">Number of Rows</label>
-            <span class="section-sub">Max: 1,000</span>
+            <span class="section-sub">Press <kbd>Enter</kbd> to generate • Max: 1,000</span>
           </div>
-          <input type="number" id="row-count" min="1" max="1000" value="15" />
+          <input type="number" id="row-count" min="1" max="1000" value="15" autofocus />
           <div class="preset-grid" style="margin-top:8px;">
             <button type="button" class="preset-btn active" data-count="15">15</button>
             <button type="button" class="preset-btn" data-count="25">25</button>
@@ -986,8 +1070,23 @@
         <div class="section-box">
           <div class="section-title-row">
             <span class="section-title">Account Format</span>
-            <span class="rule-pill">first_last123@</span>
+            <input
+              type="text"
+              id="account-formula"
+              class="formula-input"
+              value="first_last123@"
+              title="Edit format: use first, last, 123 (e.g. first_last123@, first.last123@, firstlast123@)"
+              aria-label="Account Format Formula"
+            />
           </div>
+
+          <div class="formula-chips">
+            <button type="button" class="formula-chip active" data-formula="first_last123@">first_last</button>
+            <button type="button" class="formula-chip" data-formula="first.last123@">first.last</button>
+            <button type="button" class="formula-chip" data-formula="firstlast123@">firstlast</button>
+            <button type="button" class="formula-chip" data-formula="first-last123@">first-last</button>
+          </div>
+
           <div class="row-2col">
             <div>
               <label for="account-domain" class="field-label">Email Provider</label>
@@ -1084,7 +1183,7 @@
               <span id="gen-row-badge" class="pill">15 rows</span>
               <span id="gen-col-badge" class="pill green">8 cols</span>
             </h3>
-            <p class="toolbar-hint">Click copy, select cell <kbd>A1</kbd> in Google Sheets, and press <kbd>Ctrl + V</kbd>.</p>
+            <p class="toolbar-hint">Click copy or press <kbd>Ctrl + C</kbd> anywhere, select <kbd>A1</kbd> in Google Sheets, and press <kbd>Ctrl + V</kbd>.</p>
           </div>
 
           <div class="toolbar-actions">
@@ -1134,8 +1233,8 @@
             <label for="ana-input" class="field-label" style="margin:0;">Emails or Google Sheets Rows</label>
             <span id="ana-detected-badge" class="pill indigo">0 detected</span>
           </div>
-          <textarea id="ana-input" rows="9" placeholder="Paste accounts here, e.g.:&#10;james_carter482@yahoo.com&#10;sarah.connor91@hotmail.com&#10;michael_scott77@yahoo.com"></textarea>
-          <p class="section-sub" style="margin-top:6px;">Automatically extracts the email address even if pasted with passwords or extra columns.</p>
+          <textarea id="ana-input" rows="9" placeholder="Paste accounts here, e.g.:&#10;james_carter482@yahoo.com&#10;sarah.connor91@hotmail.com&#10;michaelscott77@yahoo.com&#10;emilywatson@gmail.com"></textarea>
+          <p class="section-sub" style="margin-top:6px;">Smartly splits names with separators (<code>_</code>, <code>.</code>, <code>-</code>) or joined together (e.g. <code>jamescarter</code>).</p>
         </div>
 
         <div class="section-box">
@@ -1160,7 +1259,7 @@
               Extracted Names & Accounts
               <span id="ana-row-badge" class="pill indigo">0 accounts</span>
             </h3>
-            <p class="toolbar-hint">Automatically parses Full Name, First Name & Last Name ready for Google Sheets.</p>
+            <p class="toolbar-hint">Automatically parses Full Name, First Name & Last Name — press <kbd>Ctrl + C</kbd> anywhere to copy all.</p>
           </div>
 
           <div class="toolbar-actions">
@@ -1186,6 +1285,10 @@
       </section>
     </div>
   </main>
+
+  <footer>
+    <span class="footer-text">Powered by <span class="footer-author">Mohamed Hamdy</span></span>
+  </footer>
 
   <textarea id="clipboard-helper" class="sr-only" aria-hidden="true"></textarea>
 
@@ -1219,6 +1322,62 @@
         'Stewart', 'Morris', 'Morales', 'Murphy', 'Cook', 'Rogers', 'Gutierrez', 'Ortiz', 'Morgan', 'Cooper',
         'Peterson', 'Bailey', 'Reed', 'Kelly', 'Howard', 'Ramos', 'Kim', 'Cox', 'Ward', 'Richardson'
       ];
+
+      const EXTRA_FIRST_NAMES = [
+        'robert', 'william', 'richard', 'charles', 'thomas', 'mark', 'donald', 'steven', 'paul', 'kenneth',
+        'kevin', 'brian', 'george', 'timothy', 'ronald', 'edward', 'jason', 'jeffrey', 'gary', 'nicholas',
+        'eric', 'jonathan', 'stephen', 'larry', 'justin', 'scott', 'brandon', 'benjamin', 'gregory', 'frank',
+        'raymond', 'patrick', 'jack', 'dennis', 'jerry', 'tyler', 'aaron', 'jose', 'adam', 'nathan',
+        'douglas', 'zachary', 'peter', 'kyle', 'walter', 'harold', 'jeremy', 'carl', 'keith', 'roger',
+        'gerald', 'christian', 'terry', 'sean', 'arthur', 'austin', 'lawrence', 'jesse', 'dylan', 'bryan',
+        'joe', 'jordan', 'billy', 'bruce', 'albert', 'willie', 'gabriel', 'alan', 'juan', 'wayne',
+        'roy', 'ralph', 'randy', 'eugene', 'vincent', 'russell', 'elijah', 'louis', 'bobby', 'philip',
+        'johnny', 'bradley', 'mary', 'patricia', 'jennifer', 'linda', 'barbara', 'susan', 'jessica', 'sarah',
+        'karen', 'lisa', 'nancy', 'betty', 'margaret', 'sandra', 'ashley', 'kimberly', 'donna', 'michelle',
+        'carol', 'amanda', 'melissa', 'deborah', 'stephanie', 'rebecca', 'sharon', 'laura', 'cynthia', 'kathleen',
+        'amy', 'angela', 'shirley', 'anna', 'brenda', 'pamela', 'nicole', 'samantha', 'katherine', 'christine',
+        'debra', 'rachel', 'carolyn', 'janet', 'catherine', 'maria', 'heather', 'diane', 'ruth', 'julie',
+        'joyce', 'virginia', 'kelly', 'lauren', 'christina', 'joan', 'evelyn', 'judith', 'megan', 'andrea',
+        'cheryl', 'hannah', 'jacqueline', 'martha', 'gloria', 'teresa', 'ann', 'sara', 'madison', 'frances',
+        'kathryn', 'janice', 'jean', 'abigail', 'alice', 'julia', 'judy', 'sophia', 'grace', 'denise',
+        'amber', 'doris', 'marilyn', 'danielle', 'beverly', 'isabella', 'theresa', 'diana', 'natalie', 'brittany',
+        'charlotte', 'marie', 'kayla', 'alexis', 'lori', 'alex', 'sam', 'chris', 'taylor', 'morgan', 'casey'
+      ];
+
+      const EXTRA_LAST_NAMES = [
+        'connor', 'watson', 'brooks', 'bennett', 'gray', 'james', 'wood', 'price', 'ross', 'henderson',
+        'coleman', 'jenkins', 'perry', 'powell', 'long', 'patterson', 'hughes', 'washington', 'butler', 'simmons',
+        'foster', 'bryant', 'alexander', 'russell', 'griffin', 'hayes', 'myers', 'ford', 'hamilton', 'graham',
+        'sullivan', 'wallace', 'woods', 'cole', 'west', 'jordan', 'owens', 'reynolds', 'fisher', 'ellis',
+        'harrison', 'gibson', 'mcdonald', 'marshall', 'gomez', 'murray', 'freeman', 'wells', 'webb', 'simpson',
+        'stevens', 'tucker', 'porter', 'hunter', 'hicks', 'crawford', 'henry', 'boyd', 'mason', 'kennedy',
+        'warren', 'dixon', 'burns', 'gordon', 'shaw', 'holmes', 'rice', 'robertson', 'hunt', 'black',
+        'daniels', 'palmer', 'mills', 'nichols', 'grant', 'knight', 'ferguson', 'rose', 'stone', 'hawkins',
+        'dunn', 'perkins', 'hudson', 'spencer', 'gardner', 'stephens', 'payne', 'pierce', 'berry', 'matthews',
+        'arnold', 'wagner', 'willis', 'ray', 'watkins', 'olson', 'carroll', 'duncan', 'snyder', 'hart',
+        'cunningham', 'bradley', 'lane', 'andrews', 'ruiz', 'harper', 'fox', 'riley', 'armstrong', 'carpenter',
+        'weaver', 'greene', 'lawrence', 'elliott', 'chavez', 'sims', 'austin', 'peters', 'kelley', 'franklin',
+        'lawson', 'fields', 'ryan', 'schmidt', 'carr', 'vasquez', 'castillo', 'wheeler', 'chapman', 'oliver',
+        'montgomery', 'richards', 'williamson', 'johnston', 'banks', 'meyer', 'bishop', 'mccoy', 'howell', 'alvarez',
+        'morrison', 'hansen', 'fernandez', 'garza', 'harvey', 'little', 'burton', 'stanley', 'george', 'jacobs',
+        'reid', 'fuller', 'lynch', 'dean', 'gilbert', 'garrett', 'romero', 'welch', 'larson', 'frazier',
+        'burke', 'hanson', 'day', 'mendoza', 'moreno', 'bowman', 'medina', 'fowler', 'brewer', 'hoffman',
+        'carlson', 'silva', 'pearson', 'holland', 'douglas', 'fleming', 'jensen', 'vargas', 'byrd', 'davidson',
+        'hopkins', 'may', 'terry', 'herrera', 'wade', 'soto', 'walters', 'curtis', 'neal', 'caldwell',
+        'lowe', 'jennings', 'barnett', 'graves', 'jimenez', 'horton', 'shelton', 'barrett', 'obrien', 'castro',
+        'sutton', 'gregory', 'mckinney', 'lucas', 'miles', 'craig', 'rodriquez', 'chambers', 'holt', 'lambert',
+        'fletcher', 'watts', 'bates', 'hale', 'rhodes', 'pena', 'beck', 'newman', 'doe', 'stark', 'wayne', 'kent'
+      ];
+
+      const FIRST_NAME_SET = new Set([
+        ...US_FIRST_NAMES.map(n => n.toLowerCase()),
+        ...EXTRA_FIRST_NAMES
+      ]);
+
+      const LAST_NAME_SET = new Set([
+        ...US_LAST_NAMES.map(n => n.toLowerCase()),
+        ...EXTRA_LAST_NAMES
+      ]);
 
       const US_LOCATIONS = [
         { state: 'California (CA)', city: 'Los Angeles', zip: '90012' },
@@ -1346,15 +1505,29 @@
       }
 
       function copyToClipboard(text) {
+        const prevFocused = document.activeElement;
         const helper = document.getElementById('clipboard-helper');
         helper.value = text;
+        helper.focus();
         helper.select();
         helper.setSelectionRange(0, text.length);
+
+        let ok = false;
         try {
-          return document.execCommand('copy');
+          ok = document.execCommand('copy');
         } catch (err) {
-          return false;
+          ok = false;
         }
+
+        if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+          ok = true;
+        }
+
+        if (prevFocused && prevFocused !== helper && typeof prevFocused.focus === 'function') {
+          prevFocused.focus();
+        }
+        return ok;
       }
 
       function downloadCSV(filename, headers, rows) {
@@ -1385,6 +1558,7 @@
         tabAna.classList.remove('active');
         viewGen.classList.remove('hidden');
         viewAna.classList.add('hidden');
+        focusRowCountInput();
       });
 
       tabAna.addEventListener('click', () => {
@@ -1416,7 +1590,6 @@
           </div>
         `).join('');
 
-        // Checkbox & Move Up/Down Events
         container.querySelectorAll('input[data-action="toggle"]').forEach(chk => {
           chk.addEventListener('change', (e) => {
             const i = parseInt(e.target.dataset.idx, 10);
@@ -1457,7 +1630,6 @@
           });
         });
 
-        // HTML5 Drag & Drop Events
         const items = container.querySelectorAll('.col-item');
         items.forEach(item => {
           item.addEventListener('dragstart', (e) => {
@@ -1498,7 +1670,7 @@
       }
 
       /* =====================================================================
-         6. DATA GENERATOR LOGIC
+         6. DATA GENERATOR LOGIC (WITH EDITABLE ACCOUNT FORMULA)
          ===================================================================== */
       function buildDigits(count) {
         const n = Math.max(0, Math.min(6, parseInt(count, 10) || 0));
@@ -1513,7 +1685,26 @@
       function buildEmail(first, last, digits, provider) {
         const f = first.toLowerCase().replace(/[^a-z0-9]/g, '');
         const l = last.toLowerCase().replace(/[^a-z0-9]/g, '');
-        return `${f}_${l}${digits}@${provider}`;
+        const rawFormula = (document.getElementById('account-formula').value || 'first_last123@').trim();
+
+        let localPattern = rawFormula.split('@')[0];
+        if (!localPattern) localPattern = 'first_last123';
+
+        const hasDigitsToken = /\{digits\}|\{num\}|123|#+/i.test(localPattern);
+
+        let local = localPattern
+          .replace(/\{first\}|first/gi, f)
+          .replace(/\{last\}|last/gi, l)
+          .replace(/\{digits\}|\{num\}|123|#+/gi, digits);
+
+        if (!hasDigitsToken && digits) {
+          local += digits;
+        }
+
+        local = local.toLowerCase().replace(/[^a-z0-9._-]/g, '');
+        if (!local) local = `${f}_${l}${digits}`;
+
+        return `${local}@${provider}`;
       }
 
       function buildPassword(len, opts) {
@@ -1599,11 +1790,18 @@
       function generateUSData() {
         const rowInput = document.getElementById('row-count');
         let count = parseInt(rowInput.value, 10);
-        if (isNaN(count) || count < 1) count = 1;
+        if (isNaN(count) || count < 1) {
+          count = 1;
+          rowInput.value = 1;
+        }
         if (count > 1000) {
           count = 1000;
           rowInput.value = 1000;
         }
+
+        document.querySelectorAll('.preset-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.count === String(count));
+        });
 
         const digitInput = document.getElementById('account-digits');
         let digitsLen = parseInt(digitInput.value, 10);
@@ -1735,7 +1933,6 @@
           `;
         }).join('');
 
-        // Delegate cell, row, and column copy clicks
         thead.querySelectorAll('[data-copy-col]').forEach(btn => {
           btn.addEventListener('click', () => {
             const key = btn.dataset.copyCol;
@@ -1771,9 +1968,90 @@
         });
       }
 
+      function copyAllGenRows() {
+        if (!genRecords.length) return;
+        const activeCols = genCols.filter(c => c.visible);
+        const includeHeaders = document.getElementById('gen-chk-headers').checked;
+        const lines = [];
+        if (includeHeaders) lines.push(activeCols.map(c => c.label).join('\t'));
+        genRecords.forEach(r => lines.push(activeCols.map(c => r[c.key]).join('\t')));
+
+        if (copyToClipboard(lines.join('\n'))) {
+          const lbl = document.getElementById('gen-copy-label');
+          lbl.textContent = 'Copied!';
+          showToast(`Copied all ${genRecords.length} rows!`, 'success');
+          setTimeout(() => { lbl.textContent = 'Copy for Google Sheets'; }, 1800);
+        }
+      }
+
       /* =====================================================================
-         7. ACCOUNT ANALYZER LOGIC
+         7. SMART ACCOUNT ANALYZER LOGIC (HANDLES SEPARATORS & JOINED NAMES)
          ===================================================================== */
+      function splitConcatenatedName(word) {
+        const lower = word.toLowerCase();
+        const len = lower.length;
+        if (len < 4) {
+          return { firstName: capitalize(word), lastName: '' };
+        }
+
+        let bestSplit = -1;
+        let bestScore = -1;
+
+        for (let i = 2; i <= len - 2; i++) {
+          const left = lower.slice(0, i);
+          const right = lower.slice(i);
+          const leftIsFirst = FIRST_NAME_SET.has(left);
+          const rightIsLast = LAST_NAME_SET.has(right);
+          const leftIsLast = LAST_NAME_SET.has(left);
+          const rightIsFirst = FIRST_NAME_SET.has(right);
+
+          let score = 0;
+          if (leftIsFirst && rightIsLast) {
+            score = 100 + Math.min(left.length, right.length);
+          } else if (leftIsFirst && right.length >= 3) {
+            score = 60 + left.length;
+          } else if (rightIsLast && left.length >= 3) {
+            score = 55 + right.length;
+          } else if (leftIsLast && rightIsFirst) {
+            score = 50;
+          }
+
+          if (score > bestScore) {
+            bestScore = score;
+            bestSplit = i;
+          }
+        }
+
+        if (bestSplit !== -1 && bestScore > 0) {
+          return {
+            firstName: capitalize(word.slice(0, bestSplit)),
+            lastName: capitalize(word.slice(bestSplit))
+          };
+        }
+
+        if (len >= 7) {
+          const mid = Math.floor(len / 2);
+          const vowels = /[aeiouy]/i;
+          let splitAt = mid;
+          for (let offset = 0; offset <= 2; offset++) {
+            const candidates = [mid - offset, mid + offset];
+            for (const c of candidates) {
+              if (c >= 3 && c <= len - 3 && vowels.test(word[c - 1]) && !vowels.test(word[c])) {
+                splitAt = c;
+                offset = 99;
+                break;
+              }
+            }
+          }
+          return {
+            firstName: capitalize(word.slice(0, splitAt)),
+            lastName: capitalize(word.slice(splitAt))
+          };
+        }
+
+        return { firstName: capitalize(word), lastName: '' };
+      }
+
       function parseEmailAccount(email) {
         const partsAt = email.split('@');
         const local = partsAt[0] || '';
@@ -1787,9 +2065,8 @@
         else if (domain.includes('aol')) provider = 'AOL';
         else if (domain.includes('icloud')) provider = 'iCloud';
 
-        let clean = local.split('+')[0].replace(/[0-9]+$/g, '');
-        clean = clean.replace(/[0-9]+/g, ' ').trim();
-        const tokens = clean.split(/[._\-\s]+/).filter(Boolean);
+        const rawLocal = local.split('+')[0].replace(/[0-9]+/g, ' ').trim();
+        const tokens = rawLocal.split(/[._\-\s]+/).filter(Boolean);
 
         let firstName = '';
         let lastName = '';
@@ -1803,7 +2080,9 @@
             firstName = capitalize(camel[0]);
             lastName = camel.slice(1).map(capitalize).join(' ');
           } else {
-            firstName = capitalize(tokens[0]);
+            const splitRes = splitConcatenatedName(tokens[0]);
+            firstName = splitRes.firstName;
+            lastName = splitRes.lastName;
           }
         }
 
@@ -1929,8 +2208,27 @@
         });
       }
 
+      function copyAllAnaRows() {
+        if (!anaRecords.length) {
+          showToast('Paste some accounts first!');
+          return;
+        }
+        const activeCols = anaCols.filter(c => c.visible);
+        const includeHeaders = document.getElementById('ana-chk-headers').checked;
+        const lines = [];
+        if (includeHeaders) lines.push(activeCols.map(c => c.label).join('\t'));
+        anaRecords.forEach(r => lines.push(activeCols.map(c => r[c.key]).join('\t')));
+
+        if (copyToClipboard(lines.join('\n'))) {
+          const lbl = document.getElementById('ana-copy-label');
+          lbl.textContent = 'Copied!';
+          showToast(`Copied all ${anaRecords.length} analyzed rows!`, 'success');
+          setTimeout(() => { lbl.textContent = 'Copy for Google Sheets'; }, 1800);
+        }
+      }
+
       /* =====================================================================
-         8. WIRE UP ALL CONTROLS
+         8. WIRE UP ALL CONTROLS & KEYBOARD SHORTCUTS
          ===================================================================== */
       function syncGenColUI() {
         renderColumnManager('gen-col-list', genCols, () => {
@@ -1946,16 +2244,30 @@
         });
       }
 
-      // Row count & presets
+      // 1. Focus Number of Rows on Page Load
       const rowCountEl = document.getElementById('row-count');
-      const presetBtns = document.querySelectorAll('.preset-btn');
+      function focusRowCountInput() {
+        rowCountEl.focus();
+        rowCountEl.select();
+      }
 
+      // Generate every time Enter is pressed inside Number of Rows
+      rowCountEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          generateUSData();
+          showToast(`Generated ${genRecords.length} rows!`, 'success');
+        }
+      });
+
+      const presetBtns = document.querySelectorAll('.preset-btn');
       presetBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           presetBtns.forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           rowCountEl.value = btn.dataset.count;
           generateUSData();
+          focusRowCountInput();
         });
       });
 
@@ -1963,6 +2275,62 @@
         presetBtns.forEach(b => b.classList.toggle('active', b.dataset.count === rowCountEl.value));
         generateUSData();
       });
+
+      // Editable Account Formula & Presets
+      const formulaInputEl = document.getElementById('account-formula');
+      const formulaChips = document.querySelectorAll('.formula-chip');
+
+      function syncFormulaChips() {
+        const val = formulaInputEl.value.trim().toLowerCase();
+        formulaChips.forEach(chip => {
+          chip.classList.toggle('active', chip.dataset.formula.toLowerCase() === val);
+        });
+      }
+
+      formulaInputEl.addEventListener('input', () => {
+        syncFormulaChips();
+        refreshAccountsInPlace();
+      });
+
+      formulaInputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          refreshAccountsInPlace();
+          showToast('Updated account format!', 'success');
+        }
+      });
+
+      formulaChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          formulaInputEl.value = chip.dataset.formula;
+          syncFormulaChips();
+          refreshAccountsInPlace();
+          showToast(`Format set to ${chip.dataset.formula}`);
+        });
+      });
+
+      // 2. Global Ctrl + C (Copy All Table Data anywhere in the app)
+      window.addEventListener('keydown', (e) => {
+        const isCopyShortcut = (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.code === 'KeyC' || e.key.toLowerCase() === 'c');
+        if (!isCopyShortcut) return;
+
+        const activeEl = document.activeElement;
+        if (activeEl && (activeEl.id === 'ana-input' || activeEl.id === 'account-formula')) {
+          return;
+        }
+
+        const windowSelection = window.getSelection ? window.getSelection().toString() : '';
+        if (windowSelection.length > 0) {
+          return;
+        }
+
+        e.preventDefault();
+        if (!viewGen.classList.contains('hidden')) {
+          copyAllGenRows();
+        } else {
+          copyAllAnaRows();
+        }
+      }, true);
 
       // Account provider & digits
       document.getElementById('account-domain').addEventListener('change', () => {
@@ -2011,6 +2379,8 @@
       document.getElementById('btn-reset').addEventListener('click', () => {
         rowCountEl.value = 15;
         presetBtns.forEach(b => b.classList.toggle('active', b.dataset.count === '15'));
+        formulaInputEl.value = 'first_last123@';
+        syncFormulaChips();
         document.getElementById('account-domain').value = 'yahoo.com';
         document.getElementById('account-digits').value = 3;
         genCols = DEFAULT_GEN_COLS.map(c => ({ ...c }));
@@ -2024,25 +2394,12 @@
         });
         document.getElementById('gen-chk-headers').checked = false;
         generateUSData();
+        focusRowCountInput();
         showToast('Reset all settings to defaults.');
       });
 
       // Generator Copy & Export
-      document.getElementById('gen-btn-copy').addEventListener('click', () => {
-        if (!genRecords.length) return;
-        const activeCols = genCols.filter(c => c.visible);
-        const includeHeaders = document.getElementById('gen-chk-headers').checked;
-        const lines = [];
-        if (includeHeaders) lines.push(activeCols.map(c => c.label).join('\t'));
-        genRecords.forEach(r => lines.push(activeCols.map(c => r[c.key]).join('\t')));
-
-        if (copyToClipboard(lines.join('\n'))) {
-          const lbl = document.getElementById('gen-copy-label');
-          lbl.textContent = 'Copied!';
-          showToast(`Copied ${genRecords.length} rows for Google Sheets!`, 'success');
-          setTimeout(() => { lbl.textContent = 'Copy for Google Sheets'; }, 1800);
-        }
-      });
+      document.getElementById('gen-btn-copy').addEventListener('click', copyAllGenRows);
 
       document.getElementById('gen-btn-csv').addEventListener('click', () => {
         if (!genRecords.length) return;
@@ -2066,10 +2423,10 @@
         document.getElementById('ana-input').value = [
           'james_carter482@yahoo.com',
           'sarah.connor91@hotmail.com',
-          'michael_scott77@yahoo.com',
-          'emily_watson205@hotmail.com',
+          'michaelscott77@yahoo.com',
+          'emilywatson205@hotmail.com',
           'daniel-miller88@yahoo.com',
-          'olivia_brooks14@gmail.com'
+          'oliviabrooks14@gmail.com'
         ].join('\n');
         analyzeInputAccounts();
         showToast('Loaded sample accounts!');
@@ -2086,24 +2443,7 @@
         renderAnaTable();
       });
 
-      document.getElementById('ana-btn-copy').addEventListener('click', () => {
-        if (!anaRecords.length) {
-          showToast('Paste some accounts first!');
-          return;
-        }
-        const activeCols = anaCols.filter(c => c.visible);
-        const includeHeaders = document.getElementById('ana-chk-headers').checked;
-        const lines = [];
-        if (includeHeaders) lines.push(activeCols.map(c => c.label).join('\t'));
-        anaRecords.forEach(r => lines.push(activeCols.map(c => r[c.key]).join('\t')));
-
-        if (copyToClipboard(lines.join('\n'))) {
-          const lbl = document.getElementById('ana-copy-label');
-          lbl.textContent = 'Copied!';
-          showToast(`Copied ${anaRecords.length} analyzed rows for Google Sheets!`, 'success');
-          setTimeout(() => { lbl.textContent = 'Copy for Google Sheets'; }, 1800);
-        }
-      });
+      document.getElementById('ana-btn-copy').addEventListener('click', copyAllAnaRows);
 
       document.getElementById('ana-btn-csv').addEventListener('click', () => {
         if (!anaRecords.length) return;
@@ -2121,6 +2461,11 @@
       syncAnaColUI();
       generateUSData();
       renderAnaTable();
+
+      focusRowCountInput();
+      window.addEventListener('load', () => {
+        setTimeout(focusRowCountInput, 50);
+      });
     })();
   </script>
 </body>

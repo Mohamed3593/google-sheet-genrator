@@ -13,6 +13,9 @@
       --indigo: #4f46e5;
       --indigo-light: #eef2ff;
       --indigo-border: #c7d2fe;
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --amber-border: #fcd34d;
       --bg: #f8fafc;
       --surface: #ffffff;
       --surface-alt: #f1f5f9;
@@ -408,6 +411,79 @@
       gap: 10px;
     }
 
+    /* Dual Range Slider for Date Range */
+    .dual-range-wrap {
+      position: relative;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .dual-range-track {
+      position: absolute;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      z-index: 1;
+    }
+
+    .dual-range-fill {
+      position: absolute;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--primary);
+      z-index: 2;
+    }
+
+    .dual-range-wrap input[type="range"] {
+      position: absolute;
+      width: 100%;
+      pointer-events: none;
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      z-index: 3;
+      margin: 0;
+    }
+
+    .dual-range-wrap input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      pointer-events: auto;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2.5px solid var(--primary);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .dual-range-wrap input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    .dual-range-wrap input[type="range"]::-moz-range-thumb {
+      pointer-events: auto;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2.5px solid var(--primary);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+
+    .date-range-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
     /* Draggable Column Items */
     .col-list {
       display: flex;
@@ -774,12 +850,23 @@
       font-weight: 600;
       cursor: pointer;
       user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .chk-pill.edit-active {
+      background: var(--amber-light);
+      border-color: var(--amber-border);
+      color: var(--amber);
     }
 
     .chk-pill input {
       width: 15px;
       height: 15px;
       accent-color: var(--primary);
+    }
+
+    .chk-pill.edit-active input {
+      accent-color: var(--amber);
     }
 
     /* Table */
@@ -871,6 +958,30 @@
       color: var(--primary);
     }
 
+    /* Editable Cell Mode */
+    table.edit-mode-table .cell-copy {
+      cursor: text;
+    }
+
+    table.edit-mode-table .cell-copy:hover {
+      background: var(--amber-light);
+      border-radius: 6px;
+    }
+
+    .inline-cell-editor {
+      width: 100% !important;
+      min-width: 130px;
+      padding: 4px 8px !important;
+      font-family: var(--font-mono) !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      color: var(--text) !important;
+      background: var(--surface) !important;
+      border: 1.5px solid var(--amber) !important;
+      border-radius: 6px !important;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15) !important;
+    }
+
     .chip-email {
       display: inline-block;
       font-family: var(--font-mono);
@@ -909,6 +1020,18 @@
       background: var(--indigo-light);
       color: var(--indigo);
       border: 1px solid var(--indigo-border);
+    }
+
+    .chip-date {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--amber-light);
+      color: #92400e;
+      border: 1px solid var(--amber-border);
     }
 
     .empty-state {
@@ -1104,6 +1227,25 @@
           </div>
         </div>
 
+        <!-- Birth Date Range Slider -->
+        <div class="section-box">
+          <div class="section-title-row">
+            <span class="section-title">Birth Date Range</span>
+            <span id="date-range-label" class="rule-pill">1980 — 2004</span>
+          </div>
+          <div class="dual-range-wrap">
+            <div class="dual-range-track"></div>
+            <div id="date-range-fill" class="dual-range-fill"></div>
+            <input type="range" id="year-min-slider" min="1950" max="2010" value="1980" aria-label="Start Year" />
+            <input type="range" id="year-max-slider" min="1950" max="2010" value="2004" aria-label="End Year" />
+          </div>
+          <div class="date-range-meta">
+            <span>From: <strong id="year-min-text">1980</strong></span>
+            <span>Format: <strong>MM/DD/YYYY</strong></span>
+            <span>To: <strong id="year-max-text">2004</strong></span>
+          </div>
+        </div>
+
         <!-- Columns (Drag & Drop Order & Visibility) -->
         <div class="section-box">
           <div class="section-title-row">
@@ -1181,12 +1323,16 @@
             <h3>
               Ready for Google Sheets
               <span id="gen-row-badge" class="pill">15 rows</span>
-              <span id="gen-col-badge" class="pill green">8 cols</span>
+              <span id="gen-col-badge" class="pill green">9 cols</span>
             </h3>
-            <p class="toolbar-hint">Click copy or press <kbd>Ctrl + C</kbd> anywhere, select <kbd>A1</kbd> in Google Sheets, and press <kbd>Ctrl + V</kbd>.</p>
+            <p class="toolbar-hint">Double-click any cell (or toggle <strong>Edit Mode</strong>) to edit accounts/data inline. Press <kbd>Ctrl + C</kbd> to copy all.</p>
           </div>
 
           <div class="toolbar-actions">
+            <label class="chk-pill" id="edit-mode-pill" title="Click any cell in the table to edit its value directly">
+              <input type="checkbox" id="gen-chk-edit" />
+              <span>Edit Mode</span>
+            </label>
             <label class="chk-pill">
               <input type="checkbox" id="gen-chk-headers" />
               <span>Include Headers</span>
@@ -1204,7 +1350,7 @@
 
         <div class="card table-card">
           <div class="table-scroll">
-            <table>
+            <table id="gen-table">
               <thead id="gen-thead"></thead>
               <tbody id="gen-tbody"></tbody>
             </table>
@@ -1440,6 +1586,7 @@
         { key: 'firstName', label: 'First Name', badge: 'US', visible: true },
         { key: 'lastName', label: 'Last Name', badge: 'US', visible: true },
         { key: 'password', label: 'Password', badge: 'Pass', visible: true },
+        { key: 'birthDate', label: 'Birth Date', badge: 'Date', visible: true },
         { key: 'postalCode', label: 'Postal Code', badge: 'ZIP', visible: true },
         { key: 'state', label: 'State', badge: 'State', visible: true },
         { key: 'address', label: 'Address', badge: 'Street', visible: true }
@@ -1458,6 +1605,7 @@
          ===================================================================== */
       let genCols = DEFAULT_GEN_COLS.map(c => ({ ...c }));
       let genRecords = [];
+      let isEditMode = false;
 
       let anaCols = DEFAULT_ANA_COLS.map(c => ({ ...c }));
       let anaRecords = [];
@@ -1670,8 +1818,64 @@
       }
 
       /* =====================================================================
-         6. DATA GENERATOR LOGIC (WITH EDITABLE ACCOUNT FORMULA)
+         6. DATE RANGE SLIDER & DATA GENERATOR LOGIC
          ===================================================================== */
+      const yearMinSlider = document.getElementById('year-min-slider');
+      const yearMaxSlider = document.getElementById('year-max-slider');
+      const dateRangeFill = document.getElementById('date-range-fill');
+      const dateRangeLabel = document.getElementById('date-range-label');
+      const yearMinText = document.getElementById('year-min-text');
+      const yearMaxText = document.getElementById('year-max-text');
+
+      function updateDateSliderUI(changedSlider) {
+        let minVal = parseInt(yearMinSlider.value, 10);
+        let maxVal = parseInt(yearMaxSlider.value, 10);
+
+        if (minVal > maxVal) {
+          if (changedSlider === 'min') {
+            maxVal = minVal;
+            yearMaxSlider.value = maxVal;
+          } else {
+            minVal = maxVal;
+            yearMinSlider.value = minVal;
+          }
+        }
+
+        const totalMin = parseInt(yearMinSlider.min, 10);
+        const totalMax = parseInt(yearMinSlider.max, 10);
+        const leftPct = ((minVal - totalMin) / (totalMax - totalMin)) * 100;
+        const rightPct = ((maxVal - totalMin) / (totalMax - totalMin)) * 100;
+
+        dateRangeFill.style.left = leftPct + '%';
+        dateRangeFill.style.width = Math.max(0, rightPct - leftPct) + '%';
+
+        dateRangeLabel.textContent = minVal === maxVal ? `${minVal}` : `${minVal} — ${maxVal}`;
+        yearMinText.textContent = minVal;
+        yearMaxText.textContent = maxVal;
+      }
+
+      function buildBirthDate(minYear, maxYear) {
+        const start = Math.min(minYear, maxYear);
+        const end = Math.max(minYear, maxYear);
+        const year = start + randInt(end - start + 1);
+        const month = 1 + randInt(12);
+        const daysInMonth = new Date(year, month, 0).getDate();
+        const day = 1 + randInt(daysInMonth);
+        const mm = String(month).padStart(2, '0');
+        const dd = String(day).padStart(2, '0');
+        return `${mm}/${dd}/${year}`;
+      }
+
+      function refreshDatesInPlace() {
+        if (!genRecords.length) return;
+        const minY = parseInt(yearMinSlider.value, 10);
+        const maxY = parseInt(yearMaxSlider.value, 10);
+        genRecords.forEach(r => {
+          r.birthDate = buildBirthDate(minY, maxY);
+        });
+        renderGenTable();
+      }
+
       function buildDigits(count) {
         const n = Math.max(0, Math.min(6, parseInt(count, 10) || 0));
         if (n === 0) return '';
@@ -1816,6 +2020,8 @@
         const pwOpts = getPwOptions();
         const samePw = document.getElementById('chk-same-password').checked;
         const sharedPw = samePw ? buildPassword(pwLen, pwOpts) : '';
+        const minY = parseInt(yearMinSlider.value, 10);
+        const maxY = parseInt(yearMaxSlider.value, 10);
 
         const list = [];
         for (let i = 0; i < count; i++) {
@@ -1835,6 +2041,7 @@
             lastName,
             digits,
             password: samePw ? sharedPw : buildPassword(pwLen, pwOpts),
+            birthDate: buildBirthDate(minY, maxY),
             postalCode: loc.zip,
             state: loc.state,
             address
@@ -1878,10 +2085,60 @@
         renderGenTable();
       }
 
+      /* Inline Cell Editor Handler */
+      function openInlineCellEditor(td) {
+        if (td.querySelector('input')) return;
+        const [idxStr, key] = td.dataset.cell.split(':');
+        const idx = parseInt(idxStr, 10);
+        const currentVal = genRecords[idx][key] || '';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'inline-cell-editor';
+        input.value = currentVal;
+
+        td.innerHTML = '';
+        td.appendChild(input);
+        input.focus();
+        input.select();
+
+        let committed = false;
+        const commit = (save) => {
+          if (committed) return;
+          committed = true;
+          if (save) {
+            const newVal = input.value.trim();
+            if (newVal !== currentVal) {
+              genRecords[idx][key] = newVal;
+              if (key === 'firstName' || key === 'lastName') {
+                genRecords[idx].fullName = `${genRecords[idx].firstName} ${genRecords[idx].lastName}`.trim();
+              }
+              showToast('Cell updated!', 'success');
+            }
+          }
+          renderGenTable();
+        };
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            commit(true);
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            commit(false);
+          }
+        });
+
+        input.addEventListener('blur', () => commit(true));
+      }
+
       function renderGenTable() {
         const activeCols = genCols.filter(c => c.visible);
         document.getElementById('gen-row-badge').textContent = `${genRecords.length} rows`;
         document.getElementById('gen-col-badge').textContent = `${activeCols.length} cols`;
+
+        const tableEl = document.getElementById('gen-table');
+        tableEl.classList.toggle('edit-mode-table', isEditMode);
 
         const thead = document.getElementById('gen-thead');
         thead.innerHTML = `
@@ -1901,23 +2158,27 @@
           </tr>
         `;
 
+        const cellHint = isEditMode ? 'Click to edit value' : 'Click to copy • Double-click to edit';
         const tbody = document.getElementById('gen-tbody');
         tbody.innerHTML = genRecords.map((row, idx) => {
           const cells = activeCols.map(c => {
             const val = escapeHTML(row[c.key]);
             if (c.key === 'account') {
-              return `<td class="cell-copy" data-cell="${idx}:${c.key}" title="Click to copy"><span class="chip-email">${val}</span></td>`;
+              return `<td class="cell-copy" data-cell="${idx}:${c.key}" title="${cellHint}"><span class="chip-email">${val}</span></td>`;
             }
             if (c.key === 'fullName') {
-              return `<td class="cell-copy" data-cell="${idx}:${c.key}" style="font-weight:700;" title="Click to copy">${val}</td>`;
+              return `<td class="cell-copy" data-cell="${idx}:${c.key}" style="font-weight:700;" title="${cellHint}">${val}</td>`;
             }
             if (c.key === 'password') {
-              return `<td class="cell-copy" data-cell="${idx}:${c.key}" title="Click to copy"><span class="chip-pw">${val}</span></td>`;
+              return `<td class="cell-copy" data-cell="${idx}:${c.key}" title="${cellHint}"><span class="chip-pw">${val}</span></td>`;
+            }
+            if (c.key === 'birthDate') {
+              return `<td class="cell-copy" data-cell="${idx}:${c.key}" title="${cellHint}"><span class="chip-date">${val}</span></td>`;
             }
             if (c.key === 'postalCode') {
-              return `<td class="cell-copy" data-cell="${idx}:${c.key}" title="Click to copy"><span class="chip-zip">${val}</span></td>`;
+              return `<td class="cell-copy" data-cell="${idx}:${c.key}" title="${cellHint}"><span class="chip-zip">${val}</span></td>`;
             }
-            return `<td class="cell-copy" data-cell="${idx}:${c.key}" title="Click to copy">${val}</td>`;
+            return `<td class="cell-copy" data-cell="${idx}:${c.key}" title="${cellHint}">${val}</td>`;
           }).join('');
 
           return `
@@ -1959,11 +2220,21 @@
 
         tbody.querySelectorAll('[data-cell]').forEach(td => {
           td.addEventListener('click', () => {
+            if (td.querySelector('input')) return;
+            if (isEditMode) {
+              openInlineCellEditor(td);
+              return;
+            }
             const [idxStr, key] = td.dataset.cell.split(':');
             const val = genRecords[parseInt(idxStr, 10)][key];
             if (copyToClipboard(val)) {
               showToast(`Copied: ${val}`);
             }
+          });
+
+          td.addEventListener('dblclick', (e) => {
+            e.preventDefault();
+            openInlineCellEditor(td);
           });
         });
       }
@@ -2251,7 +2522,6 @@
         rowCountEl.select();
       }
 
-      // Generate every time Enter is pressed inside Number of Rows
       rowCountEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -2309,13 +2579,39 @@
         });
       });
 
+      // Birth Date Dual Range Sliders
+      yearMinSlider.addEventListener('input', () => {
+        updateDateSliderUI('min');
+        refreshDatesInPlace();
+      });
+
+      yearMaxSlider.addEventListener('input', () => {
+        updateDateSliderUI('max');
+        refreshDatesInPlace();
+      });
+
+      // Edit Mode Toggle
+      const editModeChk = document.getElementById('gen-chk-edit');
+      const editModePill = document.getElementById('edit-mode-pill');
+      editModeChk.addEventListener('change', (e) => {
+        isEditMode = e.target.checked;
+        editModePill.classList.toggle('edit-active', isEditMode);
+        renderGenTable();
+        showToast(isEditMode ? 'Edit Mode ON — click any cell to edit' : 'Edit Mode OFF — click any cell to copy');
+      });
+
       // 2. Global Ctrl + C (Copy All Table Data anywhere in the app)
       window.addEventListener('keydown', (e) => {
         const isCopyShortcut = (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.code === 'KeyC' || e.key.toLowerCase() === 'c');
         if (!isCopyShortcut) return;
 
         const activeEl = document.activeElement;
-        if (activeEl && (activeEl.id === 'ana-input' || activeEl.id === 'account-formula')) {
+        if (
+          activeEl &&
+          (activeEl.id === 'ana-input' ||
+           activeEl.id === 'account-formula' ||
+           activeEl.classList.contains('inline-cell-editor'))
+        ) {
           return;
         }
 
@@ -2349,7 +2645,7 @@
 
       document.getElementById('btn-cols-min').addEventListener('click', () => {
         genCols.forEach(c => {
-          c.visible = (c.key === 'account' || c.key === 'fullName' || c.key === 'password');
+          c.visible = (c.key === 'account' || c.key === 'fullName' || c.key === 'password' || c.key === 'birthDate');
         });
         syncGenColUI();
         renderGenTable();
@@ -2383,6 +2679,9 @@
         syncFormulaChips();
         document.getElementById('account-domain').value = 'yahoo.com';
         document.getElementById('account-digits').value = 3;
+        yearMinSlider.value = 1980;
+        yearMaxSlider.value = 2004;
+        updateDateSliderUI('min');
         genCols = DEFAULT_GEN_COLS.map(c => ({ ...c }));
         syncGenColUI();
         document.getElementById('chk-start-end-letter').checked = true;
@@ -2392,6 +2691,9 @@
         ['chk-upper', 'chk-lower', 'chk-numbers', 'chk-symbols'].forEach(id => {
           document.getElementById(id).checked = true;
         });
+        isEditMode = false;
+        editModeChk.checked = false;
+        editModePill.classList.remove('edit-active');
         document.getElementById('gen-chk-headers').checked = false;
         generateUSData();
         focusRowCountInput();
@@ -2457,6 +2759,7 @@
       });
 
       // Boot
+      updateDateSliderUI('min');
       syncGenColUI();
       syncAnaColUI();
       generateUSData();
